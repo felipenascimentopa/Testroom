@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -32,23 +31,19 @@ public class Questao {
     @Column(name = "tipo_questao", nullable = false)
     private TipoQuestao tipoQuestao;
 
+    @Column(name = "foto", columnDefinition = "TEXT")
+    private String foto;
+
     @Column(nullable = false, length = 2000)
     private String enunciado;
 
     @Column(name = "criado_por", length = 255)
     private String criadoPor;
 
-    @Column(name = "valor_pontos", nullable = false, precision = 3, scale = 2)
-    private BigDecimal valorPontos = BigDecimal.ONE;
-
     @OneToMany(mappedBy = "questao", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Alternativa> alternativas = new ArrayList<>();
 
     @ManyToMany
-    @JoinTable(
-        name = "categoria_questao",
-        joinColumns = @JoinColumn(name = "questao_id"),
-        inverseJoinColumns = @JoinColumn(name = "categoria_id")
-    )
+    @JoinTable(name = "categoria_questao", joinColumns = @JoinColumn(name = "questao_id"), inverseJoinColumns = @JoinColumn(name = "categoria_id"))
     private Set<Categoria> categorias = new HashSet<>();
 }

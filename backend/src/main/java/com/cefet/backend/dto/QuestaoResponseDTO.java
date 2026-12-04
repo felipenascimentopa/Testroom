@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -18,9 +17,9 @@ public class QuestaoResponseDTO {
 
     private Long id;
     private TipoQuestao tipoQuestao;
+    private String foto;
     private String enunciado;
     private String criadoPor;
-    private BigDecimal valorPontos;
     private Long professorId;
     private String professorNome;
     private List<CategoriaResponseDTO> categorias;
@@ -29,9 +28,9 @@ public class QuestaoResponseDTO {
     public QuestaoResponseDTO(Questao questao) {
         this.id = questao.getId();
         this.tipoQuestao = questao.getTipoQuestao();
+        this.foto = questao.getFoto();
         this.enunciado = questao.getEnunciado();
         this.criadoPor = questao.getCriadoPor();
-        this.valorPontos = questao.getValorPontos();
         if (questao.getProfessor() != null) {
             this.professorId = questao.getProfessor().getId();
             this.professorNome = questao.getProfessor().getNome();

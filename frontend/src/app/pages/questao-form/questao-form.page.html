@@ -24,9 +24,15 @@
     </ion-item>
 
     <ion-item>
-      <ion-label position="floating">Pontos</ion-label>
-      <ion-input type="number" [(ngModel)]="questao.valorPontos" step="0.5" min="0.5"></ion-input>
+      <div class="foto-field">
+        <p class="section-title">Imagem da questão (opcional)</p>
+        <app-image-picker [(value)]="questao.foto"></app-image-picker>
+      </div>
     </ion-item>
+
+    <div *ngIf="questao.foto" class="foto-preview">
+      <img [src]="questao.foto" alt="Pré-visualização" (error)="questao.foto = ''" />
+    </div>
 
     <ion-item>
       <ion-label>Categorias</ion-label>

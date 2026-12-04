@@ -4,12 +4,10 @@ import com.cefet.backend.entity.TipoQuestao;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,14 +16,13 @@ import java.util.List;
 @NoArgsConstructor
 public class QuestaoRequestDTO {
 
+    private String foto;
+
     @NotNull(message = "Tipo de questão é obrigatório")
     private TipoQuestao tipoQuestao;
 
     @NotBlank(message = "Enunciado é obrigatório")
     private String enunciado;
-
-    @Positive(message = "Valor de pontos deve ser maior que zero")
-    private BigDecimal valorPontos = BigDecimal.ONE;
 
     @NotNull(message = "É necessário selecionar pelo menos uma categoria")
     private List<Long> categoriaIds = new ArrayList<>();
