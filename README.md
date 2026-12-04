@@ -1,1 +1,1 @@
-colocar readme depois!!!
+O projeto desenvolvido é um aplicativo para uso de professores com o objetivo de gerenciar questões e provas. O aplicativo tem o objetivo de facilitar e acelerar o trabalho dos professores na criação de atividades e de questões no contexto escolar.
