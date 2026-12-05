@@ -59,6 +59,11 @@ export class CategoriaPage implements OnInit {
     this.carregar();
     this.carregarPendentes();
   }
+  ionViewWillEnter() {
+    this.professorId = this.authService.getProfessorId();
+    this.carregar();
+    this.carregarPendentes();
+  }
 
   isOwner(c: CategoriaModel): boolean {
     return !!this.professorId && c.criadorId === this.professorId;
@@ -209,19 +214,21 @@ export class CategoriaPage implements OnInit {
       message: 'Deseja realmente excluir esta categoria?',
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
-        { text: 'Excluir', handler: () => this.confirmarExcluir(id) }
+        { text: 'Excluir', role: 'confirm' }
       ]
     });
     await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role === 'confirm') await this.confirmarExcluir(id);
   }
 
   async confirmarExcluir(id: number) {
     const loading = await this.loadingCtrl.create({ message: 'Excluindo...' });
     await loading.present();
     this.categoriaService.excluir(id).subscribe({
-      next: () => { loading.dismiss(); this.carregar(); },
+      next: async () => { await loading.dismiss(); this.carregar(); },
       error: async (err) => {
-        loading.dismiss();
+        await loading.dismiss();
         await this.toast(err.error?.message || 'Falha ao excluir.', 'danger');
       }
     });

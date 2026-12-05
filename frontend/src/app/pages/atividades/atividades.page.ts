@@ -52,6 +52,11 @@ export class AtividadesPage implements OnInit {
     });
   }
 
+  ionViewWillEnter() {
+    this.novoGrupoId = this.route.snapshot.queryParamMap.get('novo');
+    this.carregar();
+  }
+
   async carregar() {
     const loading = await this.loadingCtrl.create({ message: 'Carregando...' });
     await loading.present();
@@ -128,10 +133,12 @@ export class AtividadesPage implements OnInit {
       message: `Excluir ${g.versoes.length} versão(ões) desta atividade?`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
-        { text: 'Excluir', role: 'destructive', handler: () => this.confirmarExclusao(g) }
+        { text: 'Excluir', role: 'destructive' }
       ]
     });
     await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role === 'destructive') await this.confirmarExclusao(g);
   }
 
   private async confirmarExclusao(g: GrupoAtividade) {
