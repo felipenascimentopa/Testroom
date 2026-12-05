@@ -318,3 +318,10 @@ ion-card {
 :root[data-contrast="ultra"] h3 {
   font-weight: 700;
 }
+
+:root[data-contrast="alto"] .categoria-tag {
+  background: #ffffff !important; color: #000000 !important; border: 2px solid #000000;
+}
+:root[data-contrast="ultra"] .categoria-tag {
+  background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00;
+}

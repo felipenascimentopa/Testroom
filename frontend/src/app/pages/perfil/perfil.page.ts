@@ -41,6 +41,8 @@ export class PerfilPage implements OnInit {
   outroProfessorId: number | null = null;
   modoProprio = true;
 
+  private carregamentoAtual = 0;
+
   constructor(
     private authService: AuthService,
     private professorService: ProfessorService,
@@ -58,7 +60,6 @@ export class PerfilPage implements OnInit {
   }
 
   ngOnInit() {
-    this.carregarPerfil();
     this.route.queryParams.subscribe(params => {
       const idParam = params['id'] ? +params['id'] : null;
       const meuId = this.authService.getProfessorId();
@@ -71,24 +72,30 @@ export class PerfilPage implements OnInit {
   }
 
   carregarPerfil() {
+    const token = ++this.carregamentoAtual;
+    this.carregando = false;
+
     const usuario = this.authService.getUsuario();
-    if (usuario) {
-      this.professor.nome = usuario.professorNome || 'Professor';
-      this.professor.email = usuario.email;
-      this.professor.id = usuario.professorId;
-      this.professor.foto = usuario.foto || '';
-      this.nomeEdit = this.professor.nome;
-    }
+    this.professor = usuario
+      ? {
+          nome: usuario.professorNome || 'Professor',
+          email: usuario.email,
+          id: usuario.professorId,
+          foto: usuario.foto || ''
+        }
+      : { nome: '', email: '', id: null, foto: '' };
+    this.nomeEdit = this.professor.nome;
 
     this.professorService.obterPerfil().subscribe({
       next: (data) => {
+        if (token !== this.carregamentoAtual) return; 
         this.professor = data;
         this.nomeEdit = data.nome;
-        const usuario = this.authService.getUsuario();
-        if (usuario) {
-          usuario.professorNome = data.nome;
-          usuario.foto = data.foto;
-          this.authService.salvarUsuario(usuario);
+        const usuarioAtual = this.authService.getUsuario();
+        if (usuarioAtual) {
+          usuarioAtual.professorNome = data.nome;
+          usuarioAtual.foto = data.foto;
+          this.authService.salvarUsuario(usuarioAtual);
         }
       },
       error: (err) => {
@@ -98,13 +105,18 @@ export class PerfilPage implements OnInit {
   }
 
   carregarOutroPerfil(id: number) {
+    const token = ++this.carregamentoAtual;
     this.carregando = true;
+    this.professor = { nome: '', email: '', id: null, foto: '' };
+
     this.professorService.buscarPorId(id).subscribe({
       next: (data) => {
+        if (token !== this.carregamentoAtual) return;
         this.professor = data;
         this.carregando = false;
       },
       error: async () => {
+        if (token !== this.carregamentoAtual) return;
         this.carregando = false;
         const t = await this.toastController.create({
           message: 'Professor não encontrado.', duration: 2000, color: 'danger'
