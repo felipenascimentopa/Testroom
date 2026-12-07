@@ -5,6 +5,11 @@
     </ion-buttons>
     <ion-title>Editor</ion-title>
     <ion-buttons slot="end">
+      <ion-button *ngIf="temVersoes" (click)="aplicarCabecalhoEmTodas()"
+                  title="Copiar o cabeçalho desta versão para todas as outras versões">
+        <ion-icon slot="start" name="copy-outline"></ion-icon>
+        Cabeçalho em todas
+      </ion-button>
       <ion-button (click)="regenerar()" title="Recriar o conteúdo a partir das questões">
         <ion-icon slot="start" name="refresh-outline"></ion-icon>
         Regenerar
@@ -125,6 +130,10 @@
       <button type="button" class="tb" title="Inserir tabela"
               (mousedown)="manterFoco($event)" (click)="inserirTabela()">
         ⊞
+      </button>
+      <button type="button" class="tb" title="Inserir linha separadora"
+              (mousedown)="manterFoco($event)" (click)="cmd('insertHorizontalRule')">
+        ―
       </button>
       <button type="button" class="tb" title="Limpar formatação"
               (mousedown)="manterFoco($event)" (click)="limparFormatacao()">
