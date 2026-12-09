@@ -14,6 +14,34 @@ O **Testroom** é um aplicativo desenvolvido para professores com a necessidade 
 - **Acessibilidade para pessoas com deficiência visual** por meio de ferramenta de contraste e tamanho de fonte
 - **Interface moderna e intuitiva** com tema claro/escuro
 
+
+
+##  Tecnologias
+
+### Frontend
+
+| Tecnologia | Versão | Descrição |
+|------------|--------|-----------|
+| [Angular](https://angular.io/) | 15+ | Framework principal |
+| [Ionic Framework](https://ionicframework.com/) | 7+ | UI Framework |
+| TypeScript | 4.8+ | Linguagem |
+| [openhtmltopdf](https://github.com/danfickle/openhtmltopdf/)| - | Biblioteca para renderizar páginas HTML como PDF |
+
+
+### Backend
+
+| Tecnologia | Versão | Descrição |
+|------------|--------|-----------|
+| [Node.js](https://nodejs.org/) | 16+ | Runtime |
+| [MySQL](https://www.mysql.com/) | 8+ | Banco de dados |
+
+### DevOps & Ferramentas
+
+- **Controle de Versão**: Git
+- **Gerenciador de Pacotes**: npm
+
+---
+
 ## Arquitetura
 
 ```
