@@ -1,5 +1,7 @@
 # Testroom
 
+[Documentação do projeto](doc/Doc_3_Documentacao_do_Software.docx.pdf)
+
 ## Sobre
 
 O **Testroom** é um aplicativo desenvolvido para professores com a necessidade de gerenciar suas questões e provas. Por meio de um design acessível e intuitivo à pessoas não versadas em interfaces mais complexas, o aplicativo busca facilitar o trabalho e diminuir o esforço necessário por educadores na criação de atividades e de questões no contexto escolar.
