@@ -35,6 +35,10 @@ O **Testroom** é um aplicativo desenvolvido para professores com a necessidade 
 | [Node.js](https://nodejs.org/) | 16+ | Runtime |
 | [MySQL](https://www.mysql.com/) | 8+ | Banco de dados |
 
+| Banco	| Hospedagem |
+|-------|------------|
+| [PostgreSQL (Neon)](https://neon.com) | [Render](https://render.com) |
+
 ### DevOps & Ferramentas
 
 - **Controle de Versão**: Git
