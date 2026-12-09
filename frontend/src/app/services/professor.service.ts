@@ -17,7 +17,9 @@ export class ProfessorService {
     }
 
     buscarPorId(id: number): Observable<ProfessorModel> {
-        return this.http.get<ProfessorModel>(`${this.apiUrl}/${id}`);
+        const meuId = this.auth.getProfessorId();
+        const url = meuId ? `${this.apiUrl}/${id}?professorId=${meuId}` : `${this.apiUrl}/${id}`;
+        return this.http.get<ProfessorModel>(url);
     }
 
     atualizarNome(id: number, nome: string): Observable<ProfessorModel> {

@@ -230,10 +230,10 @@ export class PerfilPage implements OnInit {
     else this.router.navigate(['/menu']);
   }
 
-  async copiarId() {
-    if (this.professor.id) {
-      navigator.clipboard.writeText(this.professor.id.toString()).then(() => {
-        this.mostrarToast('ID copiado!');
+  async copiarCodigo() {
+    if (this.professor.codigoCompartilhamento) {
+      navigator.clipboard.writeText(this.professor.codigoCompartilhamento).then(() => {
+        this.mostrarToast('Código copiado!');
       }).catch(() => {
         this.mostrarToast('Não foi possível copiar.');
       });

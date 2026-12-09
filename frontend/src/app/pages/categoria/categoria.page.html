@@ -95,14 +95,15 @@
       <h4 class="modal-subtitulo">Convidar professor</h4>
       <ion-item>
         <ion-input
-          type="number"
+          type="text"
           inputmode="numeric"
-          placeholder="ID do professor"
-          [(ngModel)]="novoProfessorId">
+          maxlength="7"
+          placeholder="Código do professor (ex.: 123-456)"
+          [(ngModel)]="novoCodigo">
         </ion-input>
       </ion-item>
       <ion-button expand="block" style="margin-top: 12px" (click)="enviarConvite()"
-                  [disabled]="!novoProfessorId">
+                  [disabled]="!novoCodigo?.trim()">
         Enviar convite
       </ion-button>
 
