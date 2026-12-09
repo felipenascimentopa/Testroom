@@ -11,4 +11,54 @@ O **Testroom** é um aplicativo desenvolvido para professores com a necessidade 
 ### Diferenciais
 
 - **Acessibilidade**
-- **Interface moderna com tema claro/escuro**    
+- **Interface moderna** com tema claro/escuro
+
+## Arquitetura
+
+Testroom
+├── Backend
+│   └── src
+│       ├── main
+│       │   ├── java
+│       │   │   └── com
+│       │   │       └── cefet
+│       │   │           └── backend
+│       │   │               ├── config
+│       │   │               ├── controller
+│       │   │               ├── dto
+│       │   │               ├── entity
+│       │   │               ├── exception
+│       │   │               ├── repository
+│       │   │               ├── service
+│       │   │               └── util
+│       │   └── resources
+│       └── test
+│           └── java
+│               └── com
+│                   └── cefet
+│                       └── backend
+└── Frontend
+    └── src
+        ├── app
+        │   ├── components
+        │   ├── model
+        │   ├── pages
+        │   │   ├── acessibilidade
+        │   │   ├── atividades
+        │   │   ├── cadastro
+        │   │   ├── categoria
+        │   │   ├── categoria-form
+        │   │   ├── editor-word
+        │   │   ├── gerar-atividade
+        │   │   ├── login
+        │   │   ├── menu
+        │   │   ├── perfil
+        │   │   ├── questao
+        │   │   ├── questao-form
+        │   │   └── visualizar-atividade
+        │   ├── services
+        │   └── utils
+        ├── assets
+        │   └── icon
+        ├── environments
+        └── theme
