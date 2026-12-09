@@ -6,12 +6,13 @@ O **Testroom** é um aplicativo desenvolvido para professores com a necessidade 
 
 ### Problema que resolve 
 
-- **Exigência de esforço manual de professores na criação de versões distintas de uma mesma prova**
+- **Exigência de esforço manual de professores** na criação de versões distintas de uma mesma prova
 
 ### Diferenciais
 
-- **Acessibilidade**
-- **Interface moderna** com tema claro/escuro
+- **Editor de texto embutido** na área de exportação de pdf
+- **Acessibilidade para pessoas com deficiência visual** por meio de ferramenta de contraste e tamanho de fonte
+- **Interface moderna e intuitiva** com tema claro/escuro
 
 ## Arquitetura
 
