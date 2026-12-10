@@ -2,9 +2,11 @@
 
 [Documentação do projeto](doc/Doc_3_Documentacao_do_Software.docx.pdf)
 
+link do vídeo de demonstração do projeto: https://www.youtube.com/watch?v=-5kCzSNG6PU
+
 ## Sobre
 
-O **Testroom** é um aplicativo desenvolvido para professores com a necessidade de gerenciar suas questões e provas. Por meio de um design acessível e intuitivo à pessoas não versadas em interfaces mais complexas, o aplicativo busca facilitar o trabalho e diminuir o esforço necessário por educadores na criação de atividades e de questões no contexto escolar.
+O **Testroom** é um projeto desenvolvido para professores com a necessidade de gerenciar suas questões e provas. Por meio de um design acessível e intuitivo à pessoas não versadas em interfaces mais complexas, o Testroom busca facilitar o trabalho e diminuir o esforço necessário por educadores na criação de atividades e de questões no contexto escolar.
 
 ### Problema que resolve 
 
@@ -98,3 +100,17 @@ Testroom
         ├── environments
         └── theme
 ```
+##  Autores
+
+- **Arthur Oliveira Ribeiro** - *Desenvolvimento* - [@arthurx4k](https://github.com/arthurx4k)
+- **Felipe Jéstison Pereira do Nascimento** - *Desenvolvimento* - [@felipenascimentopa](https://github.com/felipenascimentopa)
+
+---
+
+##  Agradecimentos
+
+- [Ionic Framework](https://ionicframework.com/) - UI Framework
+- Comunidade Angular/Ionic
+- Desenvolvedores do openhtmltopdf
+
+---
