@@ -36,6 +36,7 @@ O **Testroom** é um projeto desenvolvido para professores com a necessidade de 
 
 | Tecnologia | Versão | Descrição |
 |------------|--------|-----------|
+| [Java(SpringBoot)](https://spring.io/projects/spring-boot) | | Framework |
 | [Node.js](https://nodejs.org/) | 16+ | Runtime |
 | [MySQL](https://www.mysql.com/) | 8+ | Banco de dados |
 | [PostgreSQL (Neon)](https://neon.com) | - | Plataforma de Backend |
