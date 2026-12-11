@@ -67,10 +67,11 @@ export class CategoriaService {
             `${this.apiUrl}/compartilhamentos/${id}/recusar?professorId=${professorId}`, {});
     }
 
-    compartilhar(categoriaId: number, professorAlvoId: number): Observable<void> {
+    compartilhar(categoriaId: number, codigoProfessor: string): Observable<void> {
         const professorId = this.auth.getProfessorId();
+        const codigo = encodeURIComponent(codigoProfessor);
         return this.http.post<void>(
-            `${this.apiUrl}/${categoriaId}/compartilhar?professorId=${professorId}&professorAlvoId=${professorAlvoId}`,
+            `${this.apiUrl}/${categoriaId}/compartilhar?professorId=${professorId}&codigoProfessor=${codigo}`,
             {});
     }
 

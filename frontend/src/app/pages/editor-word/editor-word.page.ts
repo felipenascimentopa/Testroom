@@ -8,6 +8,7 @@ import {
   IonLoading, IonToast
 } from '@ionic/angular/standalone';
 import { ActivatedRoute, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import {
   AlertController, LoadingController, ToastController
 } from '@ionic/angular/standalone';
@@ -16,7 +17,7 @@ import {
   arrowBack, saveOutline, eyeOutline, imageOutline, linkOutline,
   listOutline, listCircleOutline, removeOutline, trashOutline, refreshOutline,
   reorderTwoOutline, reorderThreeOutline, reorderFourOutline,
-  returnDownBackOutline, returnDownForwardOutline, keyOutline
+  returnDownBackOutline, returnDownForwardOutline, keyOutline, copyOutline
 } from 'ionicons/icons';
 import { AtividadeService } from '../../services/atividade.service';
 import { pickImageFile, fileToBase64Resized } from '../../utils/imagem.util';
@@ -77,7 +78,7 @@ export class EditorWordPage implements OnInit, OnDestroy {
       arrowBack, saveOutline, eyeOutline, imageOutline, linkOutline,
       listOutline, listCircleOutline, removeOutline, trashOutline, refreshOutline,
       reorderTwoOutline, reorderThreeOutline, reorderFourOutline,
-      returnDownBackOutline, returnDownForwardOutline, keyOutline
+      returnDownBackOutline, returnDownForwardOutline, keyOutline, copyOutline
     });
   }
 
@@ -154,11 +155,6 @@ export class EditorWordPage implements OnInit, OnDestroy {
     }, ms);
   }
 
-  /**
-   * Empurra para a página seguinte todo bloco de primeiro nível que não cabe
-   * no que sobrou da página atual, inserindo um espaçador (.pg-spacer).
-   * Os espaçadores nunca são salvos nem vão para o PDF.
-   */
   private paginar() {
     const ed = this.editorRef?.nativeElement;
     if (!ed) return;
@@ -169,7 +165,7 @@ export class EditorWordPage implements OnInit, OnDestroy {
     const filhos = Array.from(ed.children) as HTMLElement[];
     for (const el of filhos) {
       const h = el.offsetHeight;
-      if (h === 0 || h > AREA_UTIL) continue; // bloco maior que uma página: deixa quebrar
+      if (h === 0 || h > AREA_UTIL) continue; 
 
       const top = el.offsetTop;
       const pagina = Math.floor(top / PAGE_H);
@@ -184,7 +180,6 @@ export class EditorWordPage implements OnInit, OnDestroy {
         sp.style.height = h0 + 'px';
         el.before(sp);
 
-        // corrige diferença causada por colapso de margens
         const diff = alvo - el.offsetTop;
         if (Math.abs(diff) > 0.5) {
           sp.style.height = Math.max(0, h0 + diff) + 'px';
@@ -314,7 +309,6 @@ export class EditorWordPage implements OnInit, OnDestroy {
     }
   }
 
-  /** Garante que a imagem esteja dentro de um bloco (p) para poder alinhar/redimensionar em %. */
   private garantirBloco(img: HTMLImageElement): HTMLElement {
     const ed = this.editorRef.nativeElement;
     if (img.parentElement === ed) {
@@ -436,6 +430,128 @@ export class EditorWordPage implements OnInit, OnDestroy {
   }
 
   // =========================================================
+  // Cabeçalho compartilhado entre as versões
+  // =========================================================
+
+  get temVersoes(): boolean {
+    return !!this.atividade?.grupoId && (this.atividade?.quantidadeVersoes ?? 1) > 1;
+  }
+
+  private numeroVersao(titulo: string): string | null {
+    const m = /\(Versão (\d+)\)\s*$/.exec(titulo || '');
+    return m ? m[1] : null;
+  }
+
+  private separarCabecalho(corpoHtml: string): { cabecalho: string; resto: string } | null {
+    const box = document.createElement('div');
+    box.innerHTML = corpoHtml;
+    const nos = Array.from(box.childNodes);
+    const ehHr = (n: ChildNode) => n.nodeType === Node.ELEMENT_NODE && (n as Element).tagName === 'HR';
+
+    let idx = nos.findIndex(n => ehHr(n) && (n as Element).classList.contains('fim-cabecalho'));
+    if (idx < 0) idx = nos.findIndex(n => ehHr(n));
+    if (idx < 0) return null;
+
+    const serializar = (lista: ChildNode[]) => {
+      const d = document.createElement('div');
+      lista.forEach(n => d.appendChild(n.cloneNode(true)));
+      return d.innerHTML;
+    };
+    return { cabecalho: serializar(nos.slice(0, idx)), resto: serializar(nos.slice(idx)) };
+  }
+
+  async aplicarCabecalhoEmTodas() {
+    if (!this.temVersoes) return;
+
+    const separado = this.separarCabecalho(this.getCorpoAtual());
+    if (!separado) {
+      this.toast('Não achei a linha que separa o cabeçalho das questões. Insira uma linha separadora depois do cabeçalho.', 'warning');
+      return;
+    }
+    if (!separado.cabecalho.trim()) {
+      this.toast('O cabeçalho desta versão está vazio.', 'warning');
+      return;
+    }
+
+    const outras = (this.atividade.quantidadeVersoes ?? 1) - 1;
+    const alert = await this.alertCtrl.create({
+      header: 'Aplicar cabeçalho a todas as versões',
+      message: `Tudo acima da linha separadora desta versão vai substituir o cabeçalho das outras ${outras} versão(ões). `
+        + 'As questões e a ordem das alternativas de cada versão não mudam.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Aplicar', role: 'confirm' }
+      ]
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'confirm') return;
+
+    const loading = await this.loadingCtrl.create({ message: 'Aplicando cabeçalho...' });
+    await loading.present();
+
+    let aplicadas = 0;
+    const ignoradas: string[] = [];
+
+    try {
+      await firstValueFrom(this.atividadeService.salvarHtml(
+        this.atividadeId, this.montarDocumentoCompleto(this.getCorpoAtual())));
+
+      const resumos = await firstValueFrom(this.atividadeService.listar());
+      const irmas = resumos.filter(r => r.grupoId === this.atividade.grupoId && r.id !== this.atividadeId);
+      const versaoOrigem = this.numeroVersao(this.atividade.titulo);
+
+      for (const r of irmas) {
+        try {
+          const a: any = await firstValueFrom(this.atividadeService.buscarPorId(r.id));
+
+          let corpo: string;
+          try {
+            const dto = await firstValueFrom(this.atividadeService.buscarHtml(r.id));
+            corpo = dto?.html ? this.extrairCorpo(dto.html) : this.gerarCorpoInicial(a);
+          } catch {
+            corpo = this.gerarCorpoInicial(a);
+          }
+
+          const alvo = this.separarCabecalho(corpo);
+          if (!alvo) { ignoradas.push(a.titulo); continue; } 
+
+          let cabecalho = separado.cabecalho;
+          const versaoDestino = this.numeroVersao(a.titulo);
+          if (versaoOrigem && versaoDestino) {
+            cabecalho = cabecalho.split(`(Versão ${versaoOrigem})`).join(`(Versão ${versaoDestino})`);
+          }
+
+          const novoCorpo = cabecalho + '\n' + alvo.resto;
+          await firstValueFrom(this.atividadeService.salvarHtml(
+            r.id, this.montarDocumentoCompleto(novoCorpo, a.titulo)));
+          aplicadas++;
+        } catch {
+          ignoradas.push(r.titulo);
+        }
+      }
+    } catch {
+      await loading.dismiss();
+      this.toast('Falha ao aplicar o cabeçalho.', 'danger');
+      return;
+    }
+
+    await loading.dismiss();
+
+    if (ignoradas.length) {
+      const aviso = await this.alertCtrl.create({
+        header: 'Algumas versões não foram alteradas',
+        message: `${aplicadas} versão(ões) atualizada(s). Não foram alteradas: ${ignoradas.join(', ')}. `
+          + 'Provavelmente a linha separadora foi apagada ou houve falha ao salvar.',
+        buttons: ['OK']
+      });
+      await aviso.present();
+    } else {
+      this.toast(`Cabeçalho aplicado em ${aplicadas} versão(ões).`, 'success');
+    }
+  }
+
+  // =========================================================
   // Salvar / PDF
   // =========================================================
 
@@ -459,12 +575,12 @@ export class EditorWordPage implements OnInit, OnDestroy {
     }
   }
 
-  private montarDocumentoCompleto(corpo: string): string {
+  private montarDocumentoCompleto(corpo: string, titulo: string = this.titulo): string {
     return `<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
-<title>${this.escaparHtml(this.titulo)}</title>
+<title>${this.escaparHtml(titulo)}</title>
 <style>
   @page { size: A4; margin: 15mm; }
   body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.45; color: #000; background: #fff; }
@@ -532,7 +648,7 @@ ${corpo}
     if (a.descricao) linhas.push(`<p><em>${this.escaparHtml(a.descricao)}</em></p>`);
     if (a.instrucoes) linhas.push(`<p><strong>Instruções:</strong> ${this.escaparHtml(a.instrucoes)}</p>`);
     if (a.valorPontos != null) linhas.push(`<p><strong>Total:</strong> ${a.valorPontos} pts</p>`);
-    linhas.push('<hr>');
+    linhas.push('<hr class="fim-cabecalho">');
 
     const questoes = (a.questoes || []).slice().sort((x: any, y: any) => x.posicao - y.posicao);
     for (const q of questoes) {

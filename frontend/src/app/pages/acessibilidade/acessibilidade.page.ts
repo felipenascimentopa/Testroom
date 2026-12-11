@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import {
   IonContent, IonHeader, IonTitle, IonToolbar, IonButton, IonButtons,
   IonIcon, IonItem, IonLabel, IonRange, IonSegment, IonSegmentButton,
-  IonToast, IonRadioGroup, IonRadio
+  IonToast, IonRadioGroup, IonRadio, ModalController
 } from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
 import {
@@ -12,7 +12,7 @@ import {
 } from '../../services/acessibilidade.service';
 import { addIcons } from 'ionicons';
 import {
-  arrowBack, textOutline, contrastOutline, refreshOutline
+  arrowBack, textOutline, contrastOutline, refreshOutline, closeOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -41,9 +41,10 @@ export class AcessibilidadePage implements OnInit {
 
   constructor(
     private a11y: AcessibilidadeService,
-    private router: Router
+    private router: Router,
+    private modalCtrl: ModalController
   ) {
-    addIcons({ arrowBack, textOutline, contrastOutline, refreshOutline });
+    addIcons({ arrowBack, textOutline, contrastOutline, refreshOutline, closeOutline });
   }
 
   ngOnInit() {
@@ -75,7 +76,12 @@ export class AcessibilidadePage implements OnInit {
     this.toastAberto = true;
   }
 
-  voltar() {
-    this.router.navigate(['/menu']);
+  async voltar() {
+    const modalAberto = await this.modalCtrl.getTop();
+    if (modalAberto) {
+      await this.modalCtrl.dismiss();
+    } else {
+      this.router.navigate(['/menu']);
+    }
   }
 }

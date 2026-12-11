@@ -5,5 +5,6 @@ export class ProfessorModel {
     especialidade?: string;
     descricao?: string;
     usuarioId?: number;
-    foto?: string; 
+    foto?: string;
+    codigoCompartilhamento?: string;
 }

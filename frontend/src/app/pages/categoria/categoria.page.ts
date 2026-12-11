@@ -37,7 +37,7 @@ export class CategoriaPage implements OnInit {
   modalAberto = false;
   categoriaAtual: CategoriaModel | null = null;
   compartilhamentos: CompartilhamentoCategoria[] = [];
-  novoProfessorId: number | null = null;
+  novoCodigo = '';
   carregandoCompart = false;
 
   constructor(
@@ -55,6 +55,11 @@ export class CategoriaPage implements OnInit {
   }
 
   ngOnInit() {
+    this.professorId = this.authService.getProfessorId();
+    this.carregar();
+    this.carregarPendentes();
+  }
+  ionViewWillEnter() {
     this.professorId = this.authService.getProfessorId();
     this.carregar();
     this.carregarPendentes();
@@ -122,7 +127,7 @@ export class CategoriaPage implements OnInit {
   async abrirModalCompartilhar(c: CategoriaModel, event: Event) {
     event.stopPropagation();
     this.categoriaAtual = c;
-    this.novoProfessorId = null;
+    this.novoCodigo = '';
     this.compartilhamentos = [];
     this.modalAberto = true;
     await this.recarregarCompartilhamentos();
@@ -131,7 +136,7 @@ export class CategoriaPage implements OnInit {
   fecharModal() {
     this.modalAberto = false;
     this.categoriaAtual = null;
-    this.novoProfessorId = null;
+    this.novoCodigo = '';
   }
 
   private async recarregarCompartilhamentos() {
@@ -147,14 +152,15 @@ export class CategoriaPage implements OnInit {
   }
 
   async enviarConvite() {
-    if (!this.categoriaAtual?.id || !this.novoProfessorId) return;
+    const codigo = this.novoCodigo.trim();
+    if (!this.categoriaAtual?.id || !codigo) return;
     const loading = await this.loadingCtrl.create({ message: 'Enviando convite...' });
     await loading.present();
-    this.categoriaService.compartilhar(this.categoriaAtual.id, this.novoProfessorId).subscribe({
+    this.categoriaService.compartilhar(this.categoriaAtual.id, codigo).subscribe({
       next: async () => {
         loading.dismiss();
         await this.toast('Convite enviado!', 'success');
-        this.novoProfessorId = null;
+        this.novoCodigo = '';
         this.recarregarCompartilhamentos();
       },
       error: async (err) => {
@@ -209,19 +215,21 @@ export class CategoriaPage implements OnInit {
       message: 'Deseja realmente excluir esta categoria?',
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
-        { text: 'Excluir', handler: () => this.confirmarExcluir(id) }
+        { text: 'Excluir', role: 'confirm' }
       ]
     });
     await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role === 'confirm') await this.confirmarExcluir(id);
   }
 
   async confirmarExcluir(id: number) {
     const loading = await this.loadingCtrl.create({ message: 'Excluindo...' });
     await loading.present();
     this.categoriaService.excluir(id).subscribe({
-      next: () => { loading.dismiss(); this.carregar(); },
+      next: async () => { await loading.dismiss(); this.carregar(); },
       error: async (err) => {
-        loading.dismiss();
+        await loading.dismiss();
         await this.toast(err.error?.message || 'Falha ao excluir.', 'danger');
       }
     });
